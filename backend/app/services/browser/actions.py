@@ -199,28 +199,29 @@ class EvasionMouse:
                 self._is_idling = False
                 break
 
+    def _point_near(self, x: float, y: float, reach: float) -> tuple[float, float]:
+        """Pick a random point near (x, y) that keeps the path inside the window."""
+        near_x = x + random.uniform(-reach, reach)
+        near_y = y + random.uniform(-reach, reach)
+        return (
+            max(0.0, min(max(self._max_x, x), near_x)),
+            max(0.0, min(max(self._max_y, y), near_y)),
+        )
+
     async def _move_mouse_internal(
         self, target_x: float, target_y: float, steps: int = 20
     ) -> None:
-        """Optimized natural human trajectory using direct vector interpolation and subtle hand curvature."""
+        """Move along a cubic Bezier curve with two random control points."""
         start_x, start_y = self.x, self.y
-        dx = target_x - start_x
-        dy = target_y - start_y
-        dist = math.hypot(dx, dy)
+        dist = math.hypot(target_x - start_x, target_y - start_y)
         if dist < 1.0:
             return
 
-        # Unit normal vector perpendicular to direct motion line
-        nx = -dy / dist
-        ny = dx / dist
-
-        # Subtle natural hand arc (maximum 4-7% curvature)
-        arc = random.uniform(-0.06, 0.06) * dist
-
-        cp1_x = start_x + (0.35 * dx) + (arc * nx)
-        cp1_y = start_y + (0.35 * dy) + (arc * ny)
-        cp2_x = start_x + (0.70 * dx) + (0.65 * arc * nx)
-        cp2_y = start_y + (0.70 * dy) + (0.65 * arc * ny)
+        # Each control point moves freely by up to 20% of the distance, which
+        # gives a visible bend that differs every time. Smaller offsets draw a
+        # nearly straight line.
+        cp1_x, cp1_y = self._point_near(start_x, start_y, 0.2 * dist)
+        cp2_x, cp2_y = self._point_near(target_x, target_y, 0.2 * dist)
 
         actual_steps = max(12, min(steps, 40))
         for i in range(1, actual_steps + 1):
