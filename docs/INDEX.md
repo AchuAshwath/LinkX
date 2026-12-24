@@ -27,11 +27,11 @@ Work through these one at a time. Each spec starts as an outline, gets discussed
 | 2 | [platform-adapters](./specs/platform-adapters.md) | 🔲 Outline | Per-platform adapter interface (LinkedIn, X, Threads) | #1 |
 | 3 | [session-management](./specs/session-management.md) | 🔲 Outline | Cookie persistence, health checks, re-auth flows | #1 |
 
-### System B — Screen Observation (Research / Ideation)
+### System B — Screen Observation
 
 | # | Spec | Status | Description | Depends On |
 |---|------|--------|-------------|------------|
-| 11 | observation-architecture | 💡 Planning | System B design: capture → VLM → staging → human gate | #5 |
+| 11 | [observation](./observation/IMPLEMENTATION-CONTRACT.md) | ✅ Done | System B: shared tab → pictures → notes → chat answer | #5 |
 | 12 | forensic-comparison | 💡 Planning | Side-by-side artifact analysis: System A vs B | #1, #1b, #11 |
 
 ### AI & Content Pipeline

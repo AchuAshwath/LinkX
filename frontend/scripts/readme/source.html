@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>README demo page</title>
+    <style>
+      body { margin: 0; background: #fbf8f1; color: #1f2a24; font: 22px/1.55 Georgia, serif; }
+      main { max-width: 900px; margin: 0 auto; padding: 56px 40px; }
+      small { font: 600 15px system-ui; letter-spacing: .12em; text-transform: uppercase; color: #4f7a5b; }
+      h1 { font-size: 50px; line-height: 1.1; margin: 14px 0 18px; }
+      table { width: 100%; border-collapse: collapse; margin: 28px 0; font: 21px system-ui; }
+      th, td { text-align: left; padding: 13px 10px; border-bottom: 1px solid #d9d2c0; }
+      th { color: #6b756e; font-size: 16px; }
+      /* Headless Chrome may send no picture of a tab that never repaints. */
+      body::after { content: ""; position: fixed; width: 1px; height: 1px; background: #f5f1e6; animation: repaint 1s infinite alternate; }
+      @keyframes repaint { to { opacity: 0.5; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>Rooftop Garden Club</small>
+      <h1>Which beds need water this week</h1>
+      <p>We measured soil moisture on Monday at 7 am. Anything under 30% gets water first.</p>
+      <table>
+        <tr><th>Bed</th><th>Moisture</th><th>Next watering</th></tr>
+        <tr><td>Tomatoes</td><td>24%</td><td>Tuesday</td></tr>
+        <tr><td>Basil</td><td>41%</td><td>Friday</td></tr>
+        <tr><td>Peppers</td><td>28%</td><td>Tuesday</td></tr>
+        <tr><td>Mint</td><td>55%</td><td>Next week</td></tr>
+      </table>
+      <p>Water early. The mint is in shade, so leave it alone.</p>
+    </main>
+  </body>
+</html>

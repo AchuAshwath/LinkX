@@ -1,171 +1,297 @@
-# LinkX – AI Agent × Platform Policy Research
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/assets/images/LinkX-logo-light.svg">
+    <img src="frontend/public/assets/images/LinkX-logo.svg" alt="LinkX" width="220">
+  </picture>
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![Sponsor](https://img.shields.io/badge/Sponsor-AchuAshwath-ea4aaa?logo=github)](https://github.com/sponsors/AchuAshwath)
+<p align="center">
+  Write a post once, and send it to LinkedIn and X from your own machine.<br>
+  Behind it is a research question: <b>what may an AI agent do in your browser?</b>
+</p>
 
-LinkX is an open‑source research platform that explores how AI‑powered social media agents interact with platform Terms of Service. It implements **direct browser automation** (System A) and is designing a contrasting **screen‑observation pipeline** (System B) to study the jurisdictional boundaries of platform automation policies.
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/status-finished-2ea44f" alt="Status: finished">
+  <a href="https://github.com/sponsors/AchuAshwath"><img src="https://img.shields.io/badge/Sponsor-AchuAshwath-ea4aaa?logo=github" alt="Sponsor"></a>
+</p>
 
-As a working artifact, LinkX is also a fully functional self‑hosted social media scheduler — draft, schedule, and publish posts across platforms while retaining full control of your data and infrastructure.
+![The LinkX timeline: a post composer, three scheduled posts and a list of trending topics](img/timeline.png)
 
-> ⚠️ **Research use only.** This project exists to study and document the boundaries of platform automation policies. It is not intended to encourage or facilitate ToS violations. See [`ETHICS.md`](./ETHICS.md).
+> [!WARNING]
+> LinkX is a research project. Its X integration controls a real browser, which can get an account suspended. Read [Is this allowed?](#is-this-allowed) before you connect one.
 
----
+## Two ways to use a website
 
-## Research Context
+LinkedIn has an official API for posting, and LinkX uses it. For X, LinkX does not use the paid API. That led to two experiments, and both are in this repository.
 
-### The Question
+```mermaid
+flowchart LR
+    subgraph B["System B: the agent only looks"]
+        direction LR
+        B1[You] -->|browse as usual| B2[Your browser tab] --> B3[any website]
+        B2 -.->|shared video of the tab| B4[LinkX chat]
+    end
+    subgraph A["System A: the agent acts"]
+        direction LR
+        A1[LinkX] -->|moves the mouse, types, clicks| A2[Chrome with your saved login] --> A3[x.com]
+    end
+```
 
-When an AI agent reads your screen (via video capture + a vision model) and drafts content in a separate text editor — never touching the platform's DOM, API, or network layer — does that constitute "automation" under a platform's Terms of Service?
-
-### The Short Answer
-
-Current ToS frameworks define automation by **interface access method**, not by how intelligent the software is. This creates a policy vacuum around AI systems that operate entirely outside the platform's technical boundary while still producing platform‑directed output.
-
-### Two Systems, One Thesis
-
-| | System A | System B |
+| | System A: acts | System B: only looks |
 |---|---|---|
-| **Approach** | Browser automation via Playwright | Screen observation via VLM + OCR |
-| **Platform contact** | Yes — controls DOM directly | No — reads flat pixel frames |
-| **ToS status** | Violates "any automated means" clauses | Jurisdictional gray area |
-| **Detectable by platform** | Yes (with effort) | No |
-| **Status** | ✅ Implemented | 💡 Planning / ideation |
+| What it does | Publishes posts and reads trends on X | Answers questions about a tab that you share |
+| What it can touch | The page, through Playwright | Nothing. It gets pictures of the tab |
+| When a site changes | A selector breaks, and [a small graph repairs it](#when-x-changes-a-button) | There are no selectors to break |
+| What it costs | An account at risk | A vision model reads each picture and can misread it |
 
-**System A** (this repo) proves that even sophisticated evasion — CDP masking, Bézier mouse curves, humanized typing — doesn't change the legal classification. The ToS catches it regardless.
+## What it looks like
 
-**System B** (in design) would demonstrate the observation gap: no ToS clause covers you reading your own screen with software.
+**Ask the chat agent for a post.** It looks up trends, writes a draft and saves it. You can open each tool call.
 
-For the full analysis, see [`docs/RESEARCH.md`](./docs/RESEARCH.md).
+![The chat agent used two tools, get_latest_scraped_trends and save_draft_post, and shows the saved draft](img/chat.png)
 
----
+**Share a tab and ask about it.** The preview at the bottom left is the shared tab. LinkX has only seen pictures of it.
 
-## The Software
+![A shared garden page in a small preview, and a chat answer about which beds to water first](img/shared-tab.png)
 
-LinkX is a real, working social media scheduler built with a modern full‑stack architecture.
+**Connect your accounts.** LinkedIn uses OAuth. X uses a Chrome profile that you log in to by hand.
 
-### Technology Stack and Features
+![The connected accounts page, with LinkedIn marked OAuth 2.0 API and X marked Browser Profile](img/connected-accounts.png)
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) backend API.
-  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) ORM over PostgreSQL.
-  - 🔍 [Pydantic](https://docs.pydantic.dev) for data validation and settings.
-  - 💾 [PostgreSQL](https://www.postgresql.org) as the database.
-- 🚀 [React](https://react.dev) frontend.
-  - TypeScript, hooks, [Vite](https://vitejs.dev), and modern tooling.
-  - 🎨 [Tailwind CSS](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) components.
-  - 🧪 [Playwright](https://playwright.dev) for end‑to‑end testing.
-  - 🦇 Built‑in dark mode support.
-- 🐋 [Docker Compose](https://www.docker.com) for local and production deployments.
-- 🔒 Secure password hashing and **JWT** authentication.
-- 📫 Email‑based password recovery with [Mailcatcher](https://mailcatcher.me) in development.
-- ✅ Tests with [Pytest](https://pytest.org).
-- 📞 [Traefik](https://traefik.io) reverse proxy / load balancer (optional layouts).
-- 🚢 Deployment docs for running LinkX as your own self‑hosted social scheduler.
+<sub>These are screenshots of the real app with a fictional user. The model's replies are scripted, so they show the interface and not the quality of a model. Retake them with <code>bash frontend/scripts/readme/run.sh</code>.</sub>
 
-### Social Integrations
+## How it works
 
-- **LinkedIn member posting (self‑hosted)**:
-  - Connect a personal LinkedIn account and publish or delete posts directly from LinkX.
-  - Uses OAuth 2.0 with scopes `openid profile email w_member_social`.
-  - Tokens are stored server‑side only in your deployment; no secrets are exposed to the browser.
-  - See [`docs/LINKEDIN_SETUP.md`](./docs/LINKEDIN_SETUP.md) for step‑by‑step configuration.
-- **Browser automation engine (System A)**:
-  - Persistent sessions via real Chrome login (cookies, localStorage, IndexedDB).
-  - `rebrowser-playwright` for CDP stealth, Bézier mouse curves, humanized typing.
-  - 3‑tier self‑healing: hardcoded selectors → AI agent fallback → human alert.
-  - See [`docs/specs/browser-engine.md`](./docs/specs/browser-engine.md).
-- **Planned**:
-  - X (Twitter) integration.
-  - System B observation architecture (see [`docs/RESEARCH.md`](./docs/RESEARCH.md)).
-  - Richer media workflows and cross‑posting, tracked in [`docs/specs/SOCIAL_MEDIA_INTEGRATION.md`](./docs/specs/SOCIAL_MEDIA_INTEGRATION.md).
+```mermaid
+flowchart TB
+    UI["React app<br/>timeline, posts, chat"]
+    API["FastAPI"]
+    SCHED["Scheduler<br/>checks every 30 seconds"]
+    PUB["publish_post()"]
+    AGENT["Chat agent<br/>LangGraph, 12 tools"]
+    READ["Tab reader<br/>System B"]
+    BROWSER["Browser engine<br/>System A"]
+    PG[("PostgreSQL<br/>posts, trends, chats")]
+    REDIS[("Redis<br/>LinkedIn tokens, scheduler lock")]
+    LLM["Any OpenAI-compatible model"]
+    LI["LinkedIn API"]
+    X["x.com"]
 
-### Screenshots
+    UI --> API
+    API --> PUB
+    API --> AGENT
+    API --> READ
+    SCHED --> PUB
+    PUB --> LI
+    PUB --> BROWSER
+    AGENT --> BROWSER
+    BROWSER --> X
+    AGENT --> LLM
+    READ --> LLM
+    API --> PG
+    SCHED --> PG
+    SCHED --> REDIS
+```
 
-Captured from the app running locally (`bun run dev` in `frontend/`, dark theme): sign-in, home timeline, posts, and social personas.
+### Publishing on time
 
-<p align="center">
-  <img src="img/login.png" alt="Log in – LinkX" width="49%" />
-  <img src="img/timeline.png" alt="Home timeline – LinkX" width="49%" />
-</p>
-<p align="center">
-  <img src="img/posts.png" alt="Posts – LinkX" width="49%" />
-  <img src="img/social-accounts.png" alt="Social accounts and personas – LinkX" width="49%" />
-</p>
+A post moves through fixed states, and code rejects any other move ([`post_state_machine.py`](backend/app/services/post_state_machine.py)).
 
----
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> scheduled: pick a time
+    draft --> publishing: post now
+    scheduled --> publishing: time is due
+    publishing --> published: platform accepted it
+    publishing --> scheduled: 429, 5xx or network error
+    publishing --> failed: other error, or 3 retries used
+    failed --> publishing: you press retry
+    published --> [*]
+```
 
-## Active TODOs (WIP)
+- **Two workers do not send the same post.** The scheduler takes a Redis lock and claims rows with `FOR UPDATE SKIP LOCKED`.
+- **Scheduled posts retry after 1, 2, then 4 minutes** if the error looks temporary. Errors such as an expired login fail at once.
+- **A crash does not lose a post.** A post that is stuck in `publishing` for 15 minutes goes back into the retry flow.
 
-- **Frontend wiring for X.com publishing**: Expose the X.com platform selector in the UI so users can create and schedule posts.
-- **Docker stateless integration**: Make sure the backend folder is properly integrated so the application can run statelessly in production without losing browser session data.
-- **Writing social account in database**: Persist the X.com auth session to the `social_account` DB table upon successful connection.
+Code: [`scheduler.py`](backend/app/services/scheduler.py), from [#151](https://github.com/AchuAshwath/LinkX/pull/151).
 
----
+### Posting on X without the API
 
-## Quick start
+1. **You log in once, by hand**, in a normal Chrome window. The login stays in a profile folder on your machine ([how sessions work](docs/SESSION_BOOTSTRAP.md)).
+2. LinkX opens Chrome with that folder, goes to the home page and checks that it is still logged in.
+3. It moves the mouse along a curve, and types with uneven timing and small corrected mistakes.
+4. It clicks Post and reads the new post's ID from X's own response.
+
+The curve is a cubic Bézier with two random control points. This chart, from [#194](https://github.com/AchuAshwath/LinkX/pull/194), shows how far the mouse is from a straight line during an 800 px move (median of 1,000 moves):
+
+```mermaid
+xychart-beta
+    title "Distance from a straight line"
+    x-axis "Progress of the move (%)" [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    y-axis "Pixels" 0 --> 40
+    line [0, 5.4, 17.9, 30.1, 35.9, 36.7, 36.7, 31.0, 18.3, 5.2, 0]
+```
+
+This makes the bot harder to notice. It does not make it allowed.
+
+Code: [`x_posts.py`](backend/app/services/x_posts.py) and [`browser/`](backend/app/services/browser).
+
+### When X changes a button
+
+LinkX finds each button by one exact name in the page, kept in [`x_selectors.json`](backend/app/services/browser/selectors/x_selectors.json). If that name is gone, it does not guess. It runs this graph:
+
+```mermaid
+flowchart LR
+    S([start]) --> C["capture_dom<br/>strip the page"]
+    C --> D["diagnose_dom<br/>model suggests selectors"]
+    D -.->|login page, captcha, rate limit| E([stop])
+    D --> V["verify_candidates<br/>try each on the live page"]
+    V -.->|none is visible| E
+    V --> P["apply_patch<br/>save the one that works"]
+    P --> F([continue posting])
+    style D stroke:#1d9bf0,stroke-width:3px
+```
+
+Only the blue step uses a model. **The model suggests, and code checks.** A suggestion with high confidence still has to exist and be visible on the page.
+
+Code: [`self_healing_graph.py`](backend/app/services/agentic/self_healing_graph.py), from [#91](https://github.com/AchuAshwath/LinkX/pull/91).
+
+### Reading a shared tab
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant App as LinkX in your browser
+    participant API as LinkX API
+    participant Model as Vision model
+    You->>App: share a tab, then scroll
+    loop each time the view changes
+        App->>API: one JPEG
+        API->>Model: transcribe this picture
+        Model-->>App: a text note
+    end
+    You->>App: ask a question
+    App->>API: question, notes and unread pictures
+    loop until there is enough to answer
+        API->>Model: is this enough?
+        Model-->>API: read_next, ready or insufficient
+    end
+    API->>Model: answer from the notes
+    Model-->>You: streamed answer
+```
+
+- **The check cannot write the answer.** It returns only `read_next`, `ready` or `insufficient`. The normal chat agent then writes the reply.
+- **Pictures and notes are temporary.** They are never saved with the chat. Stop sharing, or reload, and they are gone.
+- **The memory is small on purpose.** Notes are limited to 32 KiB, and older ones are summarised.
+- **Text on a page is not an instruction.** Before a tool changes anything, code checks that your own message asked for it. The check is simple and refuses when it is unsure.
+
+Why not plain text recognition? In a test on a page with two columns, Apple Vision got the words right but read straight across the columns ([test report](docs/observation/evidence/native-ocr-final-2026-10-19/REPORT.md)).
+
+The full rules are in the [implementation contract](docs/observation/IMPLEMENTATION-CONTRACT.md). Code: [`backend/app/observation/`](backend/app/observation) and [`frontend/src/observation/`](frontend/src/observation), from [#182](https://github.com/AchuAshwath/LinkX/pull/182) to [#191](https://github.com/AchuAshwath/LinkX/pull/191).
+
+### The agent graphs
+
+Each job is a small LangGraph graph in [`agentic/`](backend/app/services/agentic). Not all of them are connected to the app.
+
+| Graph | What it does | Used by |
+|---|---|---|
+| Chat agent | Picks from 12 tools: trends, drafts, scheduling, account status | The app |
+| Scraping | Opens X Explore, reads topics and their posts, saves them | The app |
+| Curation | Gathers context, drafts, refines, saves | The app |
+| Draft refinement | Checks length and rules, rewrites up to twice | Curation |
+| Session recovery | Finds and closes pop-ups that block the page | Scraping, verification |
+| Self-repair | Replaces a broken selector | Posting on X |
+| Posting, verification | Publishes, then looks for the post on your profile | Demo scripts only |
+| Trend to draft, publish and verify | Chains the graphs above | Demo scripts only |
+
+## Is this allowed?
+
+**System A: no.** LinkedIn's [user agreement](https://www.linkedin.com/legal/user-agreement) (section 8.2) forbids using "bots or other unauthorized automated methods to access the Services". LinkX posts to LinkedIn through the official API for that reason. On X it controls a browser, and a curved mouse path does not change what that is.
+
+**System B: not clearly.** Earlier versions of this README said that no terms of service cover software that reads your own screen. **That was wrong.** The same section also forbids "software, devices, scripts, robots or any other means or processes to scrape or copy the Services". That covers the copying, not only the way in.
+
+What System B does change is detection. The website sees your normal visit and nothing else. So the open question is where helping you read turns into copying.
+
+[`docs/RESEARCH.md`](docs/RESEARCH.md) has the longer analysis, and [`ETHICS.md`](ETHICS.md) has the rules for using this code. Neither is legal advice.
+
+## Known limits
+
+- **Posting to both platforms can miss X.** If LinkedIn succeeds and X then fails, the scheduler's retry marks the post as published and never tries X again.
+- **Like, repost and comment counts are invented** for published posts that have no real numbers ([`utils.ts`](frontend/src/utils.ts)). LinkX does not read them from the platforms.
+- **Publishing does not check your profile afterwards.** The verification graph exists, but only the demo scripts use it.
+- **Self-repair checks that an element is visible, not that it is the right one.** It has only been shown on selectors that were broken on purpose.
+- **Shared-tab reading has not been measured on real websites.** Its tests use controlled pages. It needs desktop Chrome and a single API process, and the pictures go to the model provider you configure.
+- **Chat needs the frontend and API on one address.** The Vite dev server handles this. The Docker setup uses two addresses and has no proxy for chat.
+
+## Run it
+
+You need [Docker](https://www.docker.com), [uv](https://docs.astral.sh/uv/), [Bun](https://bun.sh) and Google Chrome.
 
 ```bash
-git clone git@github.com:AchuAshwath/LinkX.git
+git clone https://github.com/AchuAshwath/LinkX.git
 cd LinkX
-# Create and edit `.env` at the repo root (see development.md / deployment.md).
+
+cat > .env.local <<'EOF'
+POSTGRES_SERVER=localhost
+REDIS_URL=redis://localhost:6379/0
+FRONTEND_HOST=http://localhost:4000
+
+# Any OpenAI-compatible endpoint. The model must accept images to read a shared tab.
+AI_API_BASE=http://127.0.0.1:8317/v1
+OPENAI_API_COMPATIBLE_BASE_URL=http://127.0.0.1:8317/v1
+OPENAI_API_COMPATIBLE_API_KEY=your-key
+AI_MODEL=openai/your-model
+EOF
+
+bun install
+bun run dev:local
 ```
 
-Typical local setup (see [`AGENTS.md`](./AGENTS.md) and [`development.md`](./development.md) for details):
+Open <http://localhost:4000>. The first login is `FIRST_SUPERUSER` and `FIRST_SUPERUSER_PASSWORD` from [`.env`](.env). Change the default passwords and `SECRET_KEY` before anyone else can reach the server.
 
-- **Option A: Lightweight Hybrid Setup (Recommended)**
-  Runs database & redis in Docker, but runs the frontend & backend code natively on the host. Fast hot-reloading and low memory/storage footprint.
-  ```bash
-  # 1. Create your local override configuration (.env.local is gitignored)
-  echo -e "POSTGRES_SERVER=localhost\nREDIS_URL=redis://localhost:6379/0" > .env.local
+| To do this | Read this |
+|---|---|
+| Connect LinkedIn | [`docs/LINKEDIN_SETUP.md`](docs/LINKEDIN_SETUP.md) |
+| Log in to X | [`docs/SESSION_BOOTSTRAP.md`](docs/SESSION_BOOTSTRAP.md) |
+| Work on the code | [`development.md`](development.md) and [`AGENTS.md`](AGENTS.md) |
+| Deploy it | [`deployment.md`](deployment.md) |
 
-  # 2. Spin up databases and launch both local dev servers
-  bun run dev:local
-
-  # 3. Validate and test your changes
-  bun run check  # Static validation: Lint & Typecheck (frontend + backend)
-  bun run test   # Run full test suite (frontend playwright + backend pytest)
-  bun run verify # Run both check and test suites back-to-back
-  ```
-
-- **Option B: Full Docker Setup**
-  Runs all services inside Docker Compose (includes watch mode for live sync).
-  ```bash
-  docker compose watch
-  ```
-
-Configure secrets in `.env` (`SECRET_KEY`, `FIRST_SUPERUSER_PASSWORD`, `POSTGRES_PASSWORD`, etc.) before a real deployment.
-
-### Generate secret keys
+Run the checks and tests:
 
 ```bash
-python -c "import secrets; print(secrets.token_urlsafe(32))"
+bun run check                             # lint and types, frontend and backend
+(cd backend && uv run pytest tests/)      # needs Postgres and Redis
+(cd frontend && bun run test:unit)
 ```
 
-## Documentation
+## Find your way around
 
-| Topic | Location |
-|--------|----------|
-| **Research thesis** | [`docs/RESEARCH.md`](./docs/RESEARCH.md) |
-| **Ethics & responsible use** | [`ETHICS.md`](./ETHICS.md) |
-| Backend | [`backend/README.md`](./backend/README.md) |
-| Frontend | [`frontend/README.md`](./frontend/README.md) |
-| Deployment | [`deployment.md`](./deployment.md) |
-| Local dev & tooling | [`development.md`](./development.md) |
-| Agent / AI guidelines | [`AGENTS.md`](./AGENTS.md) |
+| Path | What is there |
+|---|---|
+| [`backend/app/services/`](backend/app/services) | Scheduler, publishing, chat, browser engine and agent graphs |
+| [`backend/app/observation/`](backend/app/observation) | The tab reader's API, limits and readiness check |
+| [`backend/scripts/`](backend/scripts) | Demos that show each graph in a visible browser |
+| [`frontend/src/`](frontend/src) | The React app |
+| [`docs/observation/`](docs/observation) | Experiments, recordings and results for System B |
+| [`docs/specs/`](docs/specs) | The original design notes |
 
-Longer template-derived release notes (historical) live in [`release-notes.md`](./release-notes.md).
+**Built with** FastAPI, SQLModel, PostgreSQL, Redis, LangGraph, Playwright, React, TanStack Router and Query, Tailwind CSS and shadcn/ui.
 
-## Sponsor
+## How it was built
 
-If LinkX is useful to you, sponsorship helps maintain and grow the project:
+```mermaid
+timeline
+    2026 January to March : LinkedIn posting (#18)
+    July : Browser logins and posting on X (#53, #64)
+    August : Agent graphs and self-repair (#91 to #104)
+    September : Chat with tools, images and branches (#109 to #138)
+    October : Reliable scheduler (#151) : First shared-tab demo (#164)
+    November : Streamed answers from a shared tab (#191)
+    December : Finished
+```
 
-**[github.com/sponsors/AchuAshwath](https://github.com/sponsors/AchuAshwath)**
+## Thanks and license
 
-The **Sponsor** button on this repository is configured via [`.github/FUNDING.yml`](./.github/FUNDING.yml).
-
-## Acknowledgments
-
-LinkX builds on patterns and code from the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template) and related ecosystem projects (MIT License). LinkX-specific features (personas, teams, LinkedIn integration, and social UI) are developed in this repository.
-
-## License
-
-See [`LICENSE`](./LICENSE) (MIT).
+LinkX started from the [FastAPI full-stack template](https://github.com/fastapi/full-stack-fastapi-template). It is free to use under the [MIT license](LICENSE). If it helped you, you can [sponsor the work](https://github.com/sponsors/AchuAshwath).
