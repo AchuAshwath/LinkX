@@ -208,7 +208,7 @@ Each job is a small LangGraph graph in [`agentic/`](backend/app/services/agentic
 
 ## Is this allowed?
 
-**System A: no.** LinkedIn's [user agreement](https://www.linkedin.com/legal/user-agreement) (section 8.2) forbids using "bots or other unauthorized automated methods to access the Services". LinkX posts to LinkedIn through the official API for that reason. On X it controls a browser, and a curved mouse path does not change what that is.
+**System A: no.** LinkedIn's [user agreement](https://www.linkedin.com/legal/user-agreement) (section 8.2) forbids using "bots or other unauthorized automated methods to access the Services". LinkX posts to LinkedIn through the official API instead. On X it does control a browser, which X's developer rules forbid too ([section 3.1](docs/RESEARCH.md#31-clausebyclause-breakdown)). A curved mouse path does not change that.
 
 **System B: not clearly.** Earlier versions of this README said that no terms of service cover software that reads your own screen. **That was wrong.** The same section also forbids "software, devices, scripts, robots or any other means or processes to scrape or copy the Services". That covers the copying, not only the way in.
 
