@@ -1,6 +1,6 @@
 # LinkX — System Architecture
 
-> **Status:** Draft — to be discussed and finalized
+> **Status:** Early design draft. For the system as it was built, with diagrams, see [the README](../README.md#how-it-works).
 
 ## Vision
 
@@ -130,17 +130,9 @@ The control case. Operates *within* the platform's technical boundary.
 - 3‑tier self‑healing: hardcoded selectors → AI agent fallback → human alert
 - **Conclusion:** Violates ToS "automated means" clauses regardless of evasion sophistication
 
-### System B: Screen Observation (Planning / Ideation)
+### System B: Screen Observation (Implemented)
 
-The experimental case. Operates *outside* the platform's technical boundary.
-
-- Screen capture via native OS tools (macOS `screencapture`, HDMI capture, OBS)
-- Vision‑Language Model analyzes captured frames — never touches the DOM
-- Content drafted in an isolated staging area (text editor or LinkX dashboard)
-- Human‑in‑the‑loop for final posting action
-- **Conclusion:** No ToS clause covers observation of rendered pixels on a user's own device
-
-Architecture spec to be written — see [`ROADMAP.md`](./ROADMAP.md) Phase 2.
+You share a browser tab with the LinkX chat. LinkX gets pictures of the tab, never its page code, and cannot click anything in it. [The implementation contract](./observation/IMPLEMENTATION-CONTRACT.md) describes the data flow and limits.
 
 ## Open Decisions
 

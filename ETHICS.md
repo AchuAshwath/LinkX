@@ -14,7 +14,7 @@ We are building two systems side by side and comparing them:
 
 1. **System A** (browser automation): Deliberately operates *within* the platform's technical boundary to serve as a **control case**. It proves that current ToS clauses effectively catch direct automation regardless of evasion sophistication.
 
-2. **System B** (screen observation, in planning): Designed to operate *outside* the platform's technical boundary to demonstrate that a **jurisdictional gap** exists in current ToS frameworks.
+2. **System B** (screen observation): You share a browser tab, and LinkX reads pictures of it without touching the page. We first expected this to fall outside platform terms. It does not clearly do so: some terms also cover copying by "any other means". See [Is this allowed?](./README.md#is-this-allowed)
 
 The research value comes from the comparison, not from the automation itself.
 

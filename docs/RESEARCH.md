@@ -1,8 +1,10 @@
 # Research: AI Agents and the Jurisdictional Boundaries of Platform ToS
 
-> **Status:** Working draft
+> **Status:** Original draft, kept as written apart from the correction below
 >
 > **Context:** This document is the research core of LinkX. It analyzes how platform Terms of Service define "automation" and where those definitions break down when AI agents operate outside the platform's technical boundary.
+
+> **Correction, December 2026:** This draft was written before System B existed, and one of its main claims is wrong. It says that no terms of service cover software that reads your own screen. LinkedIn's [user agreement](https://www.linkedin.com/legal/user-agreement) (section 8.2) also forbids "software, devices, scripts, robots or any other means or processes to scrape or copy the Services", so the verdicts below that say "No" for screen capture do not hold for LinkedIn. System B is now built. See [the README](../README.md#is-this-allowed) for the current position and [the implementation contract](./observation/IMPLEMENTATION-CONTRACT.md) for what it does.
 
 ---
 
@@ -137,9 +139,9 @@ See [`docs/specs/evasion-strategy.md`](./specs/evasion-strategy.md) for the comp
 
 ---
 
-## 5. System B: Screen Observation (In Planning)
+## 5. System B: Screen Observation (Original Plan)
 
-> **Status:** 💡 Planning / ideation. Architecture spec to be written.
+> **Status:** Built, in a different form from this plan: you share one browser tab with the LinkX chat. See [the implementation contract](./observation/IMPLEMENTATION-CONTRACT.md).
 
 System B is designed to operate **entirely outside the platform's technical boundary**. It would demonstrate that an AI agent can extract information from and generate content for a platform without ever triggering a ToS violation — because it never "accesses" the platform.
 
