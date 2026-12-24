@@ -12,7 +12,7 @@ from app.models import Post, TrendingTopic, TrendingTweet
 NOW = datetime.now(timezone.utc)
 POSTS = [
     {
-        "content": "Shipped retries for scheduled posts.\n\nIf a platform answers with a 429 or a 5xx, LinkX waits 1, 2, then 4 minutes before it gives up.",
+        "content": "Shipped scheduled posts.\n\nWrite it now, pick a time, and LinkX sends it to LinkedIn or X for you.",
         "platform": "linkedin",
         "status": "scheduled",
         "scheduled_at": NOW + timedelta(hours=20),

@@ -106,13 +106,13 @@ stateDiagram-v2
     scheduled --> publishing: time is due
     publishing --> published: platform accepted it
     publishing --> scheduled: 429, 5xx or network error
-    publishing --> failed: other error, or 3 retries used
+    publishing --> failed: other error, or no retries left
     failed --> publishing: you press retry
     published --> [*]
 ```
 
-- **Two workers do not send the same post.** The scheduler takes a Redis lock and claims rows with `FOR UPDATE SKIP LOCKED`.
-- **Scheduled posts retry after 1, 2, then 4 minutes** if the error looks temporary. Errors such as an expired login fail at once.
+- **Two workers do not pick up the same post.** The scheduler takes a Redis lock and claims rows with `FOR UPDATE SKIP LOCKED`.
+- **Scheduled posts retry after a temporary error,** such as a 429 or a 5xx, with a growing wait. An expired X login fails at once. [Known limits](#known-limits) lists where retries go wrong.
 - **A crash does not lose a post.** A post that is stuck in `publishing` for 15 minutes goes back into the retry flow.
 
 Code: [`scheduler.py`](backend/app/services/scheduler.py), from [#151](https://github.com/AchuAshwath/LinkX/pull/151).
@@ -219,6 +219,8 @@ What System B does change is detection. The website sees your normal visit and n
 ## Known limits
 
 - **Posting to both platforms can miss X.** If LinkedIn succeeds and X then fails, the scheduler's retry marks the post as published and never tries X again.
+- **A retry can publish the same post twice.** If the platform accepts a post but its answer is lost, or the server stops before it saves the post's ID, LinkX sends the post again.
+- **Retries are miscounted.** The design is three retries, after 1, 2 and 4 minutes. In practice a 429 gets one retry, after 2 minutes. Some errors that will never pass, such as a token that LinkedIn rejects, get all three.
 - **Like, repost and comment counts are invented** for published posts that have no real numbers ([`utils.ts`](frontend/src/utils.ts)). LinkX does not read them from the platforms.
 - **Publishing does not check your profile afterwards.** The verification graph exists, but only the demo scripts use it.
 - **Self-repair checks that an element is visible, not that it is the right one.** It has only been shown on selectors that were broken on purpose.
@@ -238,7 +240,8 @@ POSTGRES_SERVER=localhost
 REDIS_URL=redis://localhost:6379/0
 FRONTEND_HOST=http://localhost:4000
 
-# Any OpenAI-compatible endpoint. The model must accept images to read a shared tab.
+# Any OpenAI-compatible endpoint. To read a shared tab, the model must accept images,
+# and LiteLLM must list its name with token limits and vision support.
 AI_API_BASE=http://127.0.0.1:8317/v1
 OPENAI_API_COMPATIBLE_BASE_URL=http://127.0.0.1:8317/v1
 OPENAI_API_COMPATIBLE_API_KEY=your-key

@@ -146,7 +146,7 @@ try {
   }
 
   await open("/home")
-  await page.getByText("Shipped retries").waitFor()
+  await page.getByText("Shipped scheduled posts").waitFor()
   await shoot("timeline")
 
   await open("/social-accounts")
