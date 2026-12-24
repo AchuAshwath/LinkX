@@ -16,7 +16,7 @@
   <a href="https://github.com/sponsors/AchuAshwath"><img src="https://img.shields.io/badge/Sponsor-AchuAshwath-ea4aaa?logo=github" alt="Sponsor"></a>
 </p>
 
-![The LinkX timeline: a post composer, three scheduled posts and a list of trending topics](img/timeline.png)
+![The LinkX posts page: three drafts, and counts of drafts, scheduled, posted and failed posts](img/posts.png)
 
 > [!WARNING]
 > LinkX is a research project. Its X integration controls a real browser, which can get an account suspended. Read [Is this allowed?](#is-this-allowed) before you connect one.
@@ -47,19 +47,21 @@ flowchart LR
 
 ## What it looks like
 
-**Ask the chat agent for a post.** It looks up trends, writes a draft and saves it. You can open each tool call.
+**Ask the chat agent for a post.** It writes a draft, saves it and checks it against the platform's limits. You can open each tool call.
 
-![The chat agent used two tools, get_latest_scraped_trends and save_draft_post, and shows the saved draft](img/chat.png)
+![The chat agent used three tools, draft_social_post, save_draft_post and validate_post_constraints, and shows the saved draft](img/chat.png)
 
 **Share a tab and ask about it.** The preview at the bottom left is the shared tab. LinkX has only seen pictures of it.
 
-![A shared garden page in a small preview, and a chat answer about which beds to water first](img/shared-tab.png)
+![A shared Wikipedia page in a small preview, and a chat answer about the problem that MCP solved](img/shared-tab.png)
+
+<sub>This picture is staged: the app and the shared page are real, but the answer was written in advance and not by the model shown.</sub>
 
 **Connect your accounts.** LinkedIn uses OAuth. X uses a Chrome profile that you log in to by hand.
 
 ![The connected accounts page, with LinkedIn marked OAuth 2.0 API and X marked Browser Profile](img/connected-accounts.png)
 
-<sub>These are screenshots of the real app with a fictional user. The model's replies are scripted, so they show the interface and not the quality of a model. Retake them with <code>bash frontend/scripts/readme/run.sh</code>.</sub>
+<sub>The other screenshots show the author's own LinkX, with real posts and a real saved chat. A draft card always shows the latest text of the draft, so it can differ from the model's first version.</sub>
 
 ## How it works
 
